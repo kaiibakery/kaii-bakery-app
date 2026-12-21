@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,14 +49,12 @@ footer{text-align:center;background:#38251f;color:white;padding:22px;margin-top:
 <h2>Our Special Menu</h2>
 <div class="products" id="specials"></div>
 </section>
-
 <section id="cart" class="panel">
 <h2>My Shopping Cart</h2>
 <div id="cartItems">Your cart is empty.</div>
 <h3 id="total">Total: ₹0</h3>
 <button onclick="clearCart()">Clear Cart</button>
 </section>
-
 <section id="order" class="panel">
 <h2>Customer Details & Order</h2>
 <form id="orderForm">
@@ -81,7 +78,6 @@ footer{text-align:center;background:#38251f;color:white;padding:22px;margin-top:
 <p class="small">Delivery charges are confirmed by the bakery according to distance. Orders are subject to availability. Custom and wedding cakes require bakery confirmation and 30% advance.</p>
 <div id="orderMessage"></div>
 </section>
-
 <section id="contact" class="panel">
 <h2>Contact KAII BAKERY</h2>
 <p>WhatsApp: 7005943231</p>
@@ -93,7 +89,6 @@ footer{text-align:center;background:#38251f;color:white;padding:22px;margin-top:
 </section>
 </main>
 <footer>KAII BAKERY · Baked with love ❤️</footer>
-
 <script>
 const cakes = [
 ["Customised Cake",0,0,"Quote required"],
@@ -164,30 +159,24 @@ function addSpecial(i){
 }
 function renderCart(){
  const el=document.getElementById("cartItems");
- 
 document.getElementById("orderForm").addEventListener("submit", async function(e) {
   e.preventDefault();
-
   if (!cart.length) {
     alert("Please add products to your cart first.");
     return;
   }
-
   const name = document.getElementById("customerName").value.trim();
   const phone = document.getElementById("phone").value.trim();
   const date = document.getElementById("date").value;
   const fulfilment = document.getElementById("fulfilment").value;
   const address = document.getElementById("address").value.trim();
   const notes = document.getElementById("notes").value.trim();
-
   if (fulfilment === "Home delivery" && !address) {
     alert("Please enter your delivery address.");
     return;
   }
-
   const total = cart.reduce((s, x) => s + x.price, 0);
   const orderId = "KAII-" + Date.now();
-
   const order = {
     orderId,
     customerName: name,
@@ -199,10 +188,8 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
     }),
     totalAmount: total,
     fulfilment,
-    
     paymentMethod: "To be confirmed"
   };
-
   let msg = `Hello KAII BAKERY! I would like to place an order.
 Order ID: ${orderId}
 Name: ${name}
@@ -211,18 +198,13 @@ Required date: ${date}
 Fulfilment: ${fulfilment}
 Address: ${address}
 `;
-
   cart.forEach(x => {
     msg += `\n${x.name} ${x.option} x ${x.qty}: ${money(x.price)}`;
   });
-
   msg += `\nTotal: ${money(total)}\nNotes: ${notes}`;
-
   const whatsappTab = window.open("about:blank", "_blank");
-
   document.getElementById("orderMessage").textContent =
     "Submitting your order...";
-
   try {
     await fetch("https://script.google.com/macros/s/AKfycbx-f4COhzwD3M0Gf47eaco4WruKmULmJeMz52DL7rbjJZ9YIal_zX6MxsBlAQbLwJFX/exec", {
       method: "POST",
@@ -232,23 +214,18 @@ Address: ${address}
       },
       body: JSON.stringify(order)
     });
-
     if (whatsappTab) {
       whatsappTab.location.href =
         "https://wa.me/917005943231?text=" + encodeURIComponent(msg);
     }
-
     document.getElementById("orderMessage").textContent =
       "Order submission sent. Please send the WhatsApp message to complete your enquiry.";
-
   } catch (error) {
     if (whatsappTab) whatsappTab.close();
-
     document.getElementById("orderMessage").textContent =
       "Unable to submit. Please contact us on WhatsApp: 7005943231.";
   }
 });
-
  let msg=`Hello KAII BAKERY! I would like to place an order.%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0ADate: ${encodeURIComponent(date)}%0AFulfilment: ${encodeURIComponent(fulfilment)}%0AAddress: ${encodeURIComponent(address)}%0A`;
  cart.forEach(x=>{msg+=`%0A${encodeURIComponent(x.name)} ${encodeURIComponent(x.option)} x ${x.qty}: ${encodeURIComponent(money(x.price))}`});
  msg+=`%0A%0ATotal: ${encodeURIComponent(money(total))}%0ANotes: ${encodeURIComponent(notes)}`;
@@ -272,7 +249,6 @@ const firebaseConfig = {
 };
  const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
 console.log("KAII BAKERY Firebase connected");
  </script>
  </body>
