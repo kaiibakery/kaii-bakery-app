@@ -164,23 +164,91 @@ function addSpecial(i){
 }
 function renderCart(){
  const el=document.getElementById("cartItems");
- if(!cart.length){el.innerHTML="Your cart is empty."}
- else{el.innerHTML=cart.map((x,i)=>`<div class="cartitem"><span>${x.name} ${x.option} × ${x.qty}</span><b>${money(x.price)} <button onclick="removeItem(${i})">Remove</button></b></div>`).join("")}
- document.getElementById("total").textContent="Total: "+money(cart.reduce((s,x)=>s+x.price,0));
-}
-function removeItem(i){cart.splice(i,1);renderCart()}
-function clearCart(){cart=[];renderCart()}
-document.getElementById("orderForm").addEventListener("submit",function(e){
- e.preventDefault();
- if(!cart.length){alert("Please add products to your cart first.");return}
- const name=document.getElementById("customerName").value.trim();
- const phone=document.getElementById("phone").value.trim();
- const date=document.getElementById("date").value;
- const fulfilment=document.getElementById("fulfilment").value;
- const address=document.getElementById("address").value.trim();
- const notes=document.getElementById("notes").value.trim();
- if(fulfilment==="Home delivery"&&!address){alert("Please enter your delivery address.");return}
- const total=cart.reduce((s,x)=>s+x.price,0);
+ 
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  if (!cart.length) {
+    alert("Please add products to your cart first.");
+    return;
+  }
+
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const date = document.getElementById("date").value;
+  const fulfilment = document.getElementById("fulfilment").value;
+  const address = document.getElementById("address").value.trim();
+  const notes = document.getElementById("notes").value.trim();
+
+  if (fulfilment === "Home delivery" && !address) {
+    alert("Please enter your delivery address.");
+    return;
+  }
+
+  const total = cart.reduce((s, x) => s + x.price, 0);
+  const orderId = "KAII-" + Date.now();
+
+  const order = {
+    orderId,
+    customerName: name,
+    phone,
+    items: JSON.stringify({
+      products: cart,
+      requiredDate: date,
+      notes: notes
+    }),
+    totalAmount: total,
+    fulfilment,
+    
+    paymentMethod: "To be confirmed"
+  };
+
+  let msg = `Hello KAII BAKERY! I would like to place an order.
+Order ID: ${orderId}
+Name: ${name}
+Phone: ${phone}
+Required date: ${date}
+Fulfilment: ${fulfilment}
+Address: ${address}
+`;
+
+  cart.forEach(x => {
+    msg += `\n${x.name} ${x.option} x ${x.qty}: ${money(x.price)}`;
+  });
+
+  msg += `\nTotal: ${money(total)}\nNotes: ${notes}`;
+
+  const whatsappTab = window.open("about:blank", "_blank");
+
+  document.getElementById("orderMessage").textContent =
+    "Submitting your order...";
+
+  try {
+    await fetch("https://script.google.com/macros/s/AKfycbx-f4COhzwD3M0Gf47eaco4WruKmULmJeMz52DL7rbjJZ9YIal_zX6MxsBlAQbLwJFX/exec", {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(order)
+    });
+
+    if (whatsappTab) {
+      whatsappTab.location.href =
+        "https://wa.me/917005943231?text=" + encodeURIComponent(msg);
+    }
+
+    document.getElementById("orderMessage").textContent =
+      "Order submission sent. Please send the WhatsApp message to complete your enquiry.";
+
+  } catch (error) {
+    if (whatsappTab) whatsappTab.close();
+
+    document.getElementById("orderMessage").textContent =
+      "Unable to submit. Please contact us on WhatsApp: 7005943231.";
+  }
+});
+
  let msg=`Hello KAII BAKERY! I would like to place an order.%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0ADate: ${encodeURIComponent(date)}%0AFulfilment: ${encodeURIComponent(fulfilment)}%0AAddress: ${encodeURIComponent(address)}%0A`;
  cart.forEach(x=>{msg+=`%0A${encodeURIComponent(x.name)} ${encodeURIComponent(x.option)} x ${x.qty}: ${encodeURIComponent(money(x.price))}`});
  msg+=`%0A%0ATotal: ${encodeURIComponent(money(total))}%0ANotes: ${encodeURIComponent(notes)}`;
