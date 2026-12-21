@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAII BAKERY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff9f0;color:#38251f;font-family:Arial,sans-serif}
+header{background:#541b2b;color:#f8d9a5;text-align:center;padding:25px 12px}
+header h1{margin:8px 0;font-size:30px}
+header p{margin:5px}
+nav{display:flex;justify-content:center;gap:18px;padding:13px;background:#38251f;flex-wrap:wrap}
+nav a{color:white;text-decoration:none}
+main{max-width:950px;margin:auto;padding:16px}
+h2{color:#702b3b;border-bottom:2px solid #e8c68b;padding-bottom:8px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.product{background:white;border:1px solid #ead9c8;border-radius:12px;padding:14px}
+.product h3{margin:5px 0}
+.price{font-weight:bold;color:#8b3547}
+button{background:#702b3b;color:white;border:0;border-radius:8px;padding:11px 15px;cursor:pointer;margin-top:8px}
+button:hover{background:#4b1827}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #cbb9aa;border-radius:7px;font-size:16px}
+label{font-weight:bold}
+.panel{background:white;padding:16px;border-radius:12px;margin:16px 0;border:1px solid #ead9c8}
+.cartitem{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding:8px 0}
+.small{font-size:13px;color:#705e55}
+footer{text-align:center;background:#38251f;color:white;padding:22px;margin-top:25px}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:45px">🦋</div>
+<h1>KAII BAKERY</h1>
+<p>Baked with love ❤️</p>
+<p>Imphal, Manipur</p>
+</header>
+<nav>
+<a href="#menu">Our Menu</a>
+<a href="#cart">My Cart</a>
+<a href="#order">Place Order</a>
+<a href="#contact">Contact</a>
+</nav>
+<main>
+<section id="menu">
+<h2>Our Cakes</h2>
+<p class="small">Choose your cake, egg or eggless option, and quantity. Cake prices are per kg unless stated otherwise.</p>
+<div class="products" id="products"></div>
+<h2>Our Special Menu</h2>
+<div class="products" id="specials"></div>
+</section>
+
+<section id="cart" class="panel">
+<h2>My Shopping Cart</h2>
+<div id="cartItems">Your cart is empty.</div>
+<h3 id="total">Total: ₹0</h3>
+<button onclick="clearCart()">Clear Cart</button>
+</section>
+
+<section id="order" class="panel">
+<h2>Customer Details & Order</h2>
+<form id="orderForm">
+<label>Full name</label>
+<input id="customerName" required placeholder="Enter your name">
+<label>Mobile number</label>
+<input id="phone" required type="tel" placeholder="Your phone number">
+<label>Required date</label>
+<input id="date" required type="date">
+<label>Order type</label>
+<select id="fulfilment">
+<option>Shop pickup</option>
+<option>Home delivery</option>
+</select>
+<label>Delivery address (if delivery)</label>
+<textarea id="address" placeholder="Enter your complete address"></textarea>
+<label>Additional instructions</label>
+<textarea id="notes" placeholder="Cake message, design details or other requests"></textarea>
+<button type="submit">Submit Order</button>
+</form>
+<p class="small">Delivery charges are confirmed by the bakery according to distance. Orders are subject to availability. Custom and wedding cakes require bakery confirmation and 30% advance.</p>
+<div id="orderMessage"></div>
+</section>
+
+<section id="contact" class="panel">
+<h2>Contact KAII BAKERY</h2>
+<p>WhatsApp: 7005943231</p>
+<p>Opening hours: 6:00 AM – 8:00 PM</p>
+<p><a href="https://maps.app.goo.gl/jirWGxPTSHtW6Xq38">Find us on Google Maps</a></p>
+<p><a href="https://www.instagram.com/kaii_bakery_/">Instagram</a> |
+<a href="https://www.facebook.com/share/1DoQfQ1TYZ/">Facebook</a></p>
+<p><a href="https://g.page/r/CR-sMFgnbCIpEBM/review">Leave us a Google review</a></p>
+</section>
+</main>
+<footer>KAII BAKERY · Baked with love ❤️</footer>
+
+<script>
+const cakes = [
+["Customised Cake",0,0,"Quote required"],
+["Red Velvet Cake",1200,1250],
+["Baked Cheesecake",1400,1450],
+["Non-Baked Cheesecake",1400,1450],
+["Blueberry Cake",800,850],
+["Brazilian Carrot Cake",1800,1850],
+["Black Forest",1200,1250],
+["Banana Cake",800,850],
+["Plum Cake",1300,1350],
+["Chocolate Cake",1000,1050],
+["Bento Cake",250,300,"Small cake"],
+["Oreo Cakesicle",120,130,"Each"],
+["Chocolate Truffle Cake",1100,1150],
+["Wedding Cake",0,0,"Quote required"],
+["Vanilla Cake",800,850],
+["Pineapple Cake",800,850],
+["Butterscotch Cake",900,950],
+["Strawberry Cake",900,950],
+["Mango Cake",900,950],
+["Coffee Cake",900,950],
+["Fresh Fruit Cake",1100,1150],
+["Oreo Chocolate Cake",1100,1150],
+["Lotus Biscoff Cake",1400,1450],
+["KitKat Cake",1000,1050],
+["Pinata Cake",900,950],
+["Photo Cake",1200,1250],
+["Cupcakes",30,35,"Per piece"]
+];
+const specials = [
+["KAII PIZZA",600],["KAII BURGER",160],["KAII SANDWICH",50]
+];
+let cart=[];
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+function showProducts(){
+ document.getElementById("products").innerHTML=cakes.map((p,i)=>`
+ <div class="product">
+ <h3>${p[0]}</h3>
+ <div class="price">${p[3]==="Quote required"?"Price on request":money(p[1])+" with egg · "+money(p[2])+" eggless"}</div>
+ <p class="small">${p[3]||"Per kg"}</p>
+ <label>Option</label>
+ <select id="egg${i}">
+ <option value="0">With egg</option><option value="1">Eggless</option>
+ </select>
+ <label>Quantity</label>
+ <input id="qty${i}" type="number" min="1" value="1">
+ <button onclick="addCake(${i})">Add to cart</button>
+ </div>`).join("");
+ document.getElementById("specials").innerHTML=specials.map((p,i)=>`
+ <div class="product"><h3>${p[0]}</h3>
+ <div class="price">${money(p[1])}</div>
+ <label>Quantity</label><input id="sp${i}" type="number" min="1" value="1">
+ <button onclick="addSpecial(${i})">Add to cart</button></div>`).join("");
+}
+function addCake(i){
+ const p=cakes[i],egg=Number(document.getElementById("egg"+i).value);
+ if(!p[1]&&!p[2]){alert("Please contact us for a quotation.");return}
+ const qty=Math.max(1,Number(document.getElementById("qty"+i).value)||1);
+ const unit=egg?p[2]:p[1];
+ cart.push({name:p[0],option:egg?"Eggless":"With egg",qty,unit,price:unit*qty});
+ renderCart();
+}
+function addSpecial(i){
+ const p=specials[i],qty=Math.max(1,Number(document.getElementById("sp"+i).value)||1);
+ cart.push({name:p[0],option:"",qty,unit:p[1],price:p[1]*qty});
+ renderCart();
+}
+function renderCart(){
+ const el=document.getElementById("cartItems");
+ if(!cart.length){el.innerHTML="Your cart is empty."}
+ else{el.innerHTML=cart.map((x,i)=>`<div class="cartitem"><span>${x.name} ${x.option} × ${x.qty}</span><b>${money(x.price)} <button onclick="removeItem(${i})">Remove</button></b></div>`).join("")}
+ document.getElementById("total").textContent="Total: "+money(cart.reduce((s,x)=>s+x.price,0));
+}
+function removeItem(i){cart.splice(i,1);renderCart()}
+function clearCart(){cart=[];renderCart()}
+document.getElementById("orderForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ if(!cart.length){alert("Please add products to your cart first.");return}
+ const name=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const date=document.getElementById("date").value;
+ const fulfilment=document.getElementById("fulfilment").value;
+ const address=document.getElementById("address").value.trim();
+ const notes=document.getElementById("notes").value.trim();
+ if(fulfilment==="Home delivery"&&!address){alert("Please enter your delivery address.");return}
+ const total=cart.reduce((s,x)=>s+x.price,0);
+ let msg=`Hello KAII BAKERY! I would like to place an order.%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0ADate: ${encodeURIComponent(date)}%0AFulfilment: ${encodeURIComponent(fulfilment)}%0AAddress: ${encodeURIComponent(address)}%0A`;
+ cart.forEach(x=>{msg+=`%0A${encodeURIComponent(x.name)} ${encodeURIComponent(x.option)} x ${x.qty}: ${encodeURIComponent(money(x.price))}`});
+ msg+=`%0A%0ATotal: ${encodeURIComponent(money(total))}%0ANotes: ${encodeURIComponent(notes)}`;
+ document.getElementById("orderMessage").innerHTML="<p>Your order details are ready. WhatsApp will open so you can send them to the bakery.</p>";
+ window.open("https://wa.me/917005943231?text="+msg,"_blank");
+});
+showProducts();renderCart();
+</script>
+</body>
+</html>
