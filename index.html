@@ -283,5 +283,54 @@ const firebaseConfig = {
 const db = getFirestore(app);
 console.log("KAII BAKERY Firebase connected");
  </script>
+ 
+<!-- KAII AI CHAT ASSISTANT -->
+<div id="kaii-ai">
+  <button id="kaii-ai-button" onclick="toggleKaiiAI()">
+    🦋 Chat with KAII AI
+  </button>
+
+  <div id="kaii-ai-window" style="display:none;">
+    <div style="background:#68152d;color:white;padding:15px;">
+      🦋 KAII AI
+      <button onclick="toggleKaiiAI()" style="float:right;">✕</button>
+      <p>Your friendly bakery assistant</p>
+    </div>
+
+    <div id="kaii-ai-messages" style="height:300px;overflow:auto;padding:12px;">
+      <p><b>KAII AI:</b> Hello! Welcome to KAII BAKERY! 🎂 How can I help you today?</p>
+    </div>
+
+    <div style="display:flex;padding:10px;gap:5px;">
+      <input id="kaii-ai-input" placeholder="Ask me anything..."
+        style="flex:1;min-width:0;padding:10px;">
+      <button onclick="sendKaiiMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+<style>
+#kaii-ai-button {
+  position:fixed;bottom:20px;right:15px;
+  background:#68152d;color:white;
+  padding:14px 18px;border:0;border-radius:30px;
+  z-index:9999;font-weight:bold;
+}
+#kaii-ai-window {
+  position:fixed;bottom:75px;right:12px;
+  width:320px;max-width:calc(100vw - 24px);
+  background:white;border:2px solid #68152d;
+  border-radius:15px;overflow:hidden;
+  z-index:9999;box-shadow:0 4px 20px #0003;
+}
+</style>
+
+<script>
+function toggleKaiiAI() {
+  const box = document.getElementById("kaii-ai-window");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+</script>
+
  </body>
 </html>
