@@ -327,6 +327,61 @@ console.log("KAII BAKERY Firebase connected");
 
 <script>
 function toggleKaiiAI() {
+ 
+const KAII_AI_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+function sendKaiiMessage() {
+  const input = document.getElementById("kaii-ai-input");
+  const messages = document.getElementById("kaii-ai-messages");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  messages.innerHTML +=
+    "<p><b>You:</b> " + escapeKaiiText(message) + "</p>";
+
+  input.value = "";
+
+  const loading = document.createElement("p");
+  loading.textContent = "KAII AI is typing...";
+  messages.appendChild(loading);
+
+  const callbackName = "kaiiCallback" + Date.now();
+
+  window[callbackName] = function(data) {
+    loading.textContent = data.reply || "Please try again.";
+    delete window[callbackName];
+    script.remove();
+    messages.scrollTop = messages.scrollHeight;
+  };
+
+  const script = document.createElement("script");
+  script.src = KAII_AI_URL +
+    "?callback=" + callbackName +
+    "&message=" + encodeURIComponent(message);
+
+  script.onerror = function() {
+    loading.textContent = "Connection error. Please try again.";
+    delete window[callbackName];
+    script.remove();
+  };
+
+  document.body.appendChild(script);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function escapeKaiiText(value) {
+  return value.replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
   const box = document.getElementById("kaii-ai-window");
   box.style.display = box.style.display === "none" ? "block" : "none";
 }
